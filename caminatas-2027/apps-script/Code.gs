@@ -8,7 +8,7 @@ function prepararAccesos(){
   if(!p.getProperty('GITHUB_TOKEN'))throw Error('Falta GITHUB_TOKEN en Propiedades del script.');
   for(const id of ['1','2'])if(!p.getProperty('KEY_'+id))p.setProperty('KEY_'+id,(Utilities.getUuid()+Utilities.getUuid()).replace(/-/g,''));
   readGit_(); // Check access.
-  for(const id of ['1','2'])console.log((id==='1'?'José: ':'Wanda: ')+SITE+'#key='+p.getProperty('KEY_'+id));
+  for(const id of ['1','2'])console.log((id==='1'?'José: ':'Wanda: ')+SITE+'#id='+id+'&key='+p.getProperty('KEY_'+id));
 }
 function readGit_(){
   const token=PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
@@ -44,7 +44,7 @@ function doPost(e){
   const p=PropertiesService.getScriptProperties();
   const key=typeof body.key==='string'?body.key:'';
   const id=/^[a-f0-9]{64}$/i.test(key)?['1','2'].find(i=>p.getProperty('KEY_'+i)===key):null;
-  if(!id||!DATES.includes(body.date)||!['y','n','p'].includes(body.status)||typeof body.request!=='string'||!/^[a-f0-9-]{36}$/i.test(body.request))return output_({ok:false,error:'Acceso o datos inválidos.'});
+  if(!id||id!==body.id||!DATES.includes(body.date)||!['y','n','p'].includes(body.status)||typeof body.request!=='string'||!/^[a-f0-9-]{36}$/i.test(body.request))return output_({ok:false,error:'Acceso o datos inválidos.'});
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(20000))return output_({ok:false,error:'Intenta nuevamente.'});
   try{
